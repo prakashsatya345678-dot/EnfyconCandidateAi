@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, 'Segoe UI', sans-serif); background: #0a0f1e; color: #e8eaf6; min-height: 100vh; }
+
+  .app { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: #0d1329;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo-area { display: flex; align-items: center; gap: 12px; }
+  .logo-img { height: 36px; }
+  .header-badge {
+    background: rgba(255,140,60,0.12);
+    border: 1px solid rgba(255,140,60,0.3);
+    color: #ff8c3c;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #2ed573;
+    box-shadow: 0 0 6px #2ed573;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .status-label { font-size: 12px; color: #8b9cb8; }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(255,140,60,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-title {
+    font-size: 2rem; font-weight: 600; color: #fff;
+    line-height: 1.2; margin-bottom: 0.5rem;
+  }
+  .hero-title span { color: #ff8c3c; }
+  .hero-sub { font-size: 14px; color: #8b9cb8; max-width: 480px; margin: 0 auto 2rem; line-height: 1.6; }
+
+  /* ─── STATS ROW ─── */
+  .stats-row {
+    display: flex; gap: 12px; justify-content: center;
+    padding: 0 2rem 2rem; flex-wrap: wrap;
+  }
+  .stat-card {
+    background: #131a30; border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 16px 24px; text-align: center; min-width: 120px;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: rgba(255,140,60,0.3); }
+  .stat-num { font-size: 22px; font-weight: 600; color: #fff; }
+  .stat-lbl { font-size: 11px; color: #8b9cb8; margin-top: 2px; letter-spacing: 0.4px; }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main { display: grid; grid-template-columns: 380px 1fr; gap: 1.5rem; padding: 0 2rem 2rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+  /* ─── FORM PANEL ─── */
+  .form-panel {
+    background: #0d1329; border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 1.5rem;
+  }
+  .panel-title {
+    font-size: 13px; font-weight: 500; color: #8b9cb8;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title::before {
+    content: ''; display: block; width: 3px; height: 14px;
+    background: #ff8c3c; border-radius: 2px;
+  }
+
+  .field { margin-bottom: 1rem; }
+  label { display: block; font-size: 12px; color: #8b9cb8; margin-bottom: 6px; font-weight: 500; }
+  input, select, textarea {
+    width: 100%;
+    background: #0a0f1e;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 8px;
+    color: #e8eaf6;
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { border-color: rgba(255,140,60,0.5); }
+  select option { background: #0d1329; }
+  textarea { resize: vertical; min-height: 70px; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .range-field { }
+  .range-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .range-val { font-size: 13px; font-weight: 600; color: #ff8c3c; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    height: 4px; border-radius: 2px; padding: 0;
+    background: linear-gradient(to right, #ff8c3c var(--pct, 60%), #1e2a45 var(--pct, 60%));
+    border: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #ff8c3c; cursor: pointer;
+    border: 2px solid #0d1329;
+  }
+
+  .btn-run {
+    width: 100%; margin-top: 1.2rem;
+    background: #ff8c3c; color: #fff; border: none;
+    border-radius: 10px; padding: 12px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.2px;
+  }
+  .btn-run:hover { background: #e07730; }
+  .btn-run:active { transform: scale(0.98); }
+  .btn-run:disabled { background: #3a4055; color: #6b7280; cursor: not-allowed; transform: none; }
+
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── RESULTS PANEL ─── */
+  .results-panel {
+    background: #0d1329; border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 1.5rem; overflow: hidden;
+  }
+
+  .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; flex-wrap: gap; }
+  .results-count {
+    background: rgba(255,140,60,0.12); border: 1px solid rgba(255,140,60,0.25);
+    color: #ff8c3c; font-size: 12px; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px;
+  }
+  .sheet-link {
+    font-size: 12px; color: #5b9cf6; text-decoration: none;
+    display: flex; align-items: center; gap: 4px;
+    border: 1px solid rgba(91,156,246,0.2); border-radius: 6px; padding: 4px 10px;
+    transition: background 0.2s;
+  }
+  .sheet-link:hover { background: rgba(91,156,246,0.08); }
+
+  /* Empty state */
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 300px; gap: 12px;
+  }
+  .empty-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: rgba(255,140,60,0.08); border: 1px solid rgba(255,140,60,0.15);
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+  }
+  .empty-title { font-size: 15px; font-weight: 500; color: #c8d0e0; }
+  .empty-sub { font-size: 13px; color: #8b9cb8; text-align: center; max-width: 260px; line-height: 1.5; }
+
+  /* Loading state */
+  .loading-state {
+    display: none; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 300px; gap: 16px;
+  }
+  .big-spinner {
+    width: 40px; height: 40px; border: 3px solid rgba(255,140,60,0.15);
+    border-top-color: #ff8c3c; border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .loading-label { font-size: 14px; color: #8b9cb8; }
+  .loading-steps { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .loading-step { font-size: 12px; color: #8b9cb8; display: flex; align-items: center; gap: 8px; opacity: 0.4; transition: opacity 0.4s; }
+  .loading-step.active { opacity: 1; color: #ff8c3c; }
+  .loading-step.done { opacity: 0.6; color: #2ed573; }
+  .step-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Error state */
+  .error-state {
+    display: none; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 300px; gap: 12px;
+  }
+  .error-box {
+    background: rgba(220,60,60,0.08); border: 1px solid rgba(220,60,60,0.2);
+    border-radius: 12px; padding: 1.5rem; text-align: center; max-width: 320px;
+  }
+  .error-title { font-size: 14px; font-weight: 500; color: #f87171; margin-bottom: 6px; }
+  .error-msg { font-size: 12px; color: #8b9cb8; line-height: 1.5; }
+
+  /* Candidates list */
+  .candidates-list { display: flex; flex-direction: column; gap: 10px; max-height: 580px; overflow-y: auto; }
+  .candidates-list::-webkit-scrollbar { width: 4px; }
+  .candidates-list::-webkit-scrollbar-track { background: transparent; }
+  .candidates-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+  .candidate-card {
+    background: #0a0f1e; border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px; padding: 14px 16px;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .candidate-card:hover { border-color: rgba(255,140,60,0.25); transform: translateX(2px); }
+
+  .cand-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .cand-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #ff8c3c, #d4603a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: #fff; flex-shrink: 0;
+  }
+  .cand-info { flex: 1; }
+  .cand-name { font-size: 14px; font-weight: 500; color: #fff; margin-bottom: 2px; }
+  .cand-role { font-size: 12px; color: #8b9cb8; }
+  .cand-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .badge {
+    font-size: 10px; font-weight: 500; padding: 2px 8px;
+    border-radius: 20px; letter-spacing: 0.3px;
+  }
+  .badge-otw { background: rgba(46,213,115,0.12); border: 1px solid rgba(46,213,115,0.25); color: #2ed573; }
+  .badge-imm { background: rgba(91,156,246,0.12); border: 1px solid rgba(91,156,246,0.25); color: #5b9cf6; }
+  .badge-both { background: rgba(255,140,60,0.12); border: 1px solid rgba(255,140,60,0.25); color: #ff8c3c; }
+
+  .cand-snippet { font-size: 11px; color: #6b7a94; line-height: 1.5; margin-top: 8px; }
+  .cand-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .linkedin-btn {
+    font-size: 11px; color: #5b9cf6; text-decoration: none;
+    display: flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border: 1px solid rgba(91,156,246,0.2);
+    border-radius: 6px; transition: background 0.15s;
+  }
+  .linkedin-btn:hover { background: rgba(91,156,246,0.1); }
+  .cand-idx { font-size: 11px; color: #3a4562; font-weight: 500; }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    text-align: center; padding: 1.5rem;
+    font-size: 11px; color: #3a4562;
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+
+  @media (max-width: 700px) {
+    .main { grid-template-columns: 1fr; }
+    .hero-title { font-size: 1.4rem; }
+    .stats-row { gap: 8px; }
+    .stat-card { padding: 12px 16px; min-width: 90px; }
+    .header { padding: 0 1rem; }
+    .hero, .stats-row, .main { padding-left: 1rem; padding-right: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo-area">
+      <img class="logo-img" src="https://images.squarespace-cdn.com/content/v1/placeholder/placeholder.png" alt="enfycon" id="logoImg" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex'">
+      <div id="logoFallback" style="display:flex; align-items:center; gap:8px;">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 2C7.373 2 2 7.373 2 14s5.373 12 12 12 12-5.373 12-12S20.627 2 14 2z" fill="rgba(255,140,60,0.15)" stroke="#ff8c3c" stroke-width="1.5"/>
+          <path d="M9 14c0-2.761 2.239-5 5-5s5 2.239 5 5-2.239 5-5 5" stroke="#ff8c3c" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="2" fill="#ff8c3c"/>
+        </svg>
+        <span style="font-size:18px; font-weight:600; color:#fff; letter-spacing:-0.3px;">enfy<span style="color:#ff8c3c;">con</span></span>
+      </div>
+      <span class="header-badge">AI Recruiting</span>
+    </div>
+    <div class="header-right">
+      <div class="status-dot"></div>
+      <span class="status-label">Agent Online</span>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1 class="hero-title">AI <span>Candidate Sourcing</span> Platform</h1>
+    <p class="hero-sub">Powered by intelligent LinkedIn search & real-time availability detection. Find top talent in seconds.</p>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Total Sourced</div></div>
+    <div class="stat-card"><div class="stat-num" id="statOTW">0</div><div class="stat-lbl">Open to Work</div></div>
+    <div class="stat-card"><div class="stat-num" id="statImm">0</div><div class="stat-lbl">Immediate Joiners</div></div>
+    <div class="stat-card"><div class="stat-num" id="statSearches">0</div><div class="stat-lbl">Searches Run</div></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- FORM -->
+    <div class="form-panel">
+      <div class="panel-title">Search Parameters</div>
+
+      <div class="field">
+        <label>Job Title *</label>
+        <input type="text" id="jobTitle" placeholder="e.g. SAP SD Consultant" />
+      </div>
+
+      <div class="field">
+        <label>Location *</label>
+        <input type="text" id="location" placeholder="e.g. Bangalore, India" />
+      </div>
+
+      <div class="field">
+        <label>Required Skills *</label>
+        <textarea id="skills" placeholder="e.g. SAP SD, OTC, Pricing, ABAP"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Target Company (optional)</label>
+        <input type="text" id="company" placeholder="e.g. TCS, Infosys" />
+      </div>
+
+      <div class="field range-field">
+        <div class="range-header">
+          <label style="margin:0">Min. Skill Match</label>
+          <span class="range-val" id="rangeVal">60%</span>
+        </div>
+        <input type="range" id="skillMatch" min="10" max="100" step="5" value="60" />
+      </div>
+
+      <div class="field">
+        <label>Availability Filter</label>
+        <select id="availability">
+          <option>All Candidates</option>
+          <option>Open to Work Only</option>
+          <option>Immediate Joiners Only</option>
+          <option>Open to Work OR Immediate Joiners</option>
+        </select>
+      </div>
+
+      <button class="btn-run" id="runBtn" onclick="runSearch()">
+        <div class="spinner" id="btnSpinner"></div>
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <span id="btnLabel">Source Candidates</span>
+      </button>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results-panel" id="resultsPanel">
+      <div class="results-header">
+        <div class="panel-title" style="margin:0">Results</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="results-count" id="resultsCount" style="display:none">0 found</span>
+          <a class="sheet-link" id="sheetLink" href="https://docs.google.com/spreadsheets/d/1W6uEhJ76-Jbe_TaBpwdop7u7vFvXaPBtoUbKVuRqGZg/edit#gid=0" target="_blank" style="display:none">
+            <i class="ti ti-external-link" style="font-size:12px" aria-hidden="true"></i> View Sheet
+          </a>
+        </div>
+      </div>
+
+      <!-- Empty -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">No search yet</div>
+        <div class="empty-sub">Fill in the parameters and click "Source Candidates" to begin AI-powered talent discovery.</div>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-state" id="loadingState">
+        <div class="big-spinner"></div>
+        <div class="loading-label">Sourcing candidates...</div>
+        <div class="loading-steps">
+          <div class="loading-step" id="step1"><div class="step-dot"></div>Building search queries</div>
+          <div class="loading-step" id="step2"><div class="step-dot"></div>Scanning LinkedIn profiles</div>
+          <div class="loading-step" id="step3"><div class="step-dot"></div>Detecting availability signals</div>
+          <div class="loading-step" id="step4"><div class="step-dot"></div>Saving to Google Sheets</div>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div class="error-state" id="errorState">
+        <div class="error-box">
+          <div class="error-title">⚠ Search Failed</div>
+          <div class="error-msg" id="errorMsg">Something went wrong. Please try again.</div>
+        </div>
+      </div>
+
+      <!-- Candidates list -->
+      <div class="candidates-list" id="candidatesList" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="footer">Enfycon AI Recruiting Platform · Powered by n8n + Serper + LinkedIn Intelligence</div>
+</div>
+
+<script>
+  // ─── Load Enfycon logo from the uploaded image
+  const logoImg = document.getElementById('logoImg');
+  logoImg.style.display = 'none';
+  document.getElementById('logoFallback').style.display = 'flex';
+
+  // ─── Range slider
+  const slider = document.getElementById('skillMatch');
+  const rangeVal = document.getElementById('rangeVal');
+  function updateSlider() {
+    const pct = ((slider.value - slider.min) / (slider.max - slider.min)) * 100;
+    slider.style.setProperty('--pct', pct + '%');
+    rangeVal.textContent = slider.value + '%';
+  }
+  slider.addEventListener('input', updateSlider);
+  updateSlider();
+
+  // ─── State
+  let totalSourced = 0, totalOTW = 0, totalImm = 0, searches = 0;
+  let animFrame;
+
+  function show(el) { el.style.display = 'flex'; }
+  function hide(el) { el.style.display = 'none'; }
+  function showList(el) { el.style.display = 'flex'; }
+
+  function setState(state) {
+    hide(document.getElementById('emptyState'));
+    hide(document.getElementById('loadingState'));
+    hide(document.getElementById('errorState'));
+    document.getElementById('candidatesList').style.display = 'none';
+    if (state === 'empty') show(document.getElementById('emptyState'));
+    else if (state === 'loading') show(document.getElementById('loadingState'));
+    else if (state === 'error') show(document.getElementById('errorState'));
+    else if (state === 'results') document.getElementById('candidatesList').style.display = 'flex';
+  }
+
+  // ─── Loading steps animation
+  const stepIds = ['step1','step2','step3','step4'];
+  let stepIdx = 0, stepTimer;
+
+  function startSteps() {
+    stepIds.forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('active','done');
+    });
+    stepIdx = 0;
+    activateStep();
+  }
+
+  function activateStep() {
+    if (stepIdx < stepIds.length) {
+      const el = document.getElementById(stepIds[stepIdx]);
+      el.classList.add('active');
+      stepIdx++;
+      stepTimer = setTimeout(activateStep, 1800);
+    }
+  }
+
+  function finishSteps(success) {
+    clearTimeout(stepTimer);
+    stepIds.forEach((id, i) => {
+      const el = document.getElementById(id);
+      el.classList.remove('active');
+      if (success) el.classList.add('done');
+    });
+  }
+
+  function getInitials(name) {
+    return name.split(' ').slice(0,2).map(w => w[0] || '').join('').toUpperCase() || '??';
+  }
+
+  function getBadge(avail) {
+    if (avail === 'Open to Work + Immediate Joiner') return '<span class="badge badge-both">Open + Immediate</span>';
+    if (avail === 'Open to Work') return '<span class="badge badge-otw">Open to Work</span>';
+    if (avail === 'Immediate Joiner') return '<span class="badge badge-imm">Immediate Joiner</span>';
+    return '';
+  }
+
+  function renderCandidates(candidates) {
+    const list = document.getElementById('candidatesList');
+    list.innerHTML = '';
+    candidates.forEach((c, i) => {
+      const card = document.createElement('div');
+      card.className = 'candidate-card';
+      const badge = getBadge(c.availability_status || 'Not Specified');
+      const snippet = c.snippet ? c.snippet.substring(0, 120) + (c.snippet.length > 120 ? '…' : '') : '';
+      card.innerHTML = `
+        <div class="cand-top">
+          <div class="cand-avatar">${getInitials(c.name)}</div>
+          <div class="cand-info">
+            <div class="cand-name">${c.name}</div>
+            <div class="cand-role">${c.designation || 'Profile on LinkedIn'}</div>
+          </div>
+          <div class="cand-badges">${badge}</div>
+        </div>
+        ${snippet ? `<div class="cand-snippet">${snippet}</div>` : ''}
+        <div class="cand-footer">
+          <a class="linkedin-btn" href="${c.linkedin_url}" target="_blank">
+            <i class="ti ti-brand-linkedin" style="font-size:12px" aria-hidden="true"></i> View Profile
+          </a>
+          <span class="cand-idx">#${i+1}</span>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function animateCounter(el, target) {
+    let current = parseInt(el.textContent) || 0;
+    const step = Math.ceil((target - current) / 20);
+    if (step <= 0) { el.textContent = target; return; }
+    const id = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current;
+      if (current >= target) clearInterval(id);
+    }, 40);
+  }
+
+  async function runSearch() {
+    const jobTitle = document.getElementById('jobTitle').value.trim();
+    const location = document.getElementById('location').value.trim();
+    const skills = document.getElementById('skills').value.trim();
+
+    if (!jobTitle || !location || !skills) {
+      alert('Please fill in Job Title, Location, and Required Skills.');
+      return;
+    }
+
+    const btn = document.getElementById('runBtn');
+    btn.disabled = true;
+    document.getElementById('btnSpinner').style.display = 'block';
+    document.getElementById('btnLabel').textContent = 'Searching...';
+    document.getElementById('resultsCount').style.display = 'none';
+    document.getElementById('sheetLink').style.display = 'none';
+
+    setState('loading');
+    startSteps();
+
+    const payload = {
+      job_title: jobTitle,
+      location: location,
+      required_skills: skills,
+      company_name: document.getElementById('company').value.trim(),
+      min_skill_match: parseInt(slider.value),
+      availability_filter: document.getElementById('availability').value
+    };
+
+    try {
+      const res = await fetch('https://n8n.srv985981.hstgr.cloud/webhook/candidate-sourcing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      finishSteps(true);
+
+      searches++;
+      animateCounter(document.getElementById('statSearches'), searches);
+
+      await new Promise(r => setTimeout(r, 600));
+
+      if (data.success === false || data.candidates_found === 0) {
+        setState('error');
+        document.getElementById('errorMsg').textContent = data.message || 'No candidates found. Try broadening your search.';
+      } else {
+        const count = data.candidates_found || 0;
+        totalSourced += count;
+        const rawList = data.candidates || [];
+        const otwCount = rawList.filter(c => c.is_open_to_work === 'Yes').length;
+        const immCount = rawList.filter(c => c.is_immediate_joiner === 'Yes').length;
+        totalOTW += otwCount;
+        totalImm += immCount;
+
+        animateCounter(document.getElementById('statTotal'), totalSourced);
+        animateCounter(document.getElementById('statOTW'), totalOTW);
+        animateCounter(document.getElementById('statImm'), totalImm);
+
+        document.getElementById('resultsCount').textContent = count + ' found';
+        document.getElementById('resultsCount').style.display = 'inline-block';
+        document.getElementById('sheetLink').style.display = 'flex';
+
+        if (rawList.length > 0) {
+          renderCandidates(rawList);
+        } else {
+          // Show generic success with count
+          const list = document.getElementById('candidatesList');
+          list.innerHTML = `
+            <div style="text-align:center; padding:2rem; color:#8b9cb8;">
+              <div style="font-size:2rem; margin-bottom:12px;">✅</div>
+              <div style="font-size:15px; font-weight:500; color:#fff; margin-bottom:6px;">${count} Candidates Saved</div>
+              <div style="font-size:13px; line-height:1.6;">Results have been saved to Google Sheets.<br>Click "View Sheet" to see all candidates.</div>
+            </div>
+          `;
+        }
+        setState('results');
+      }
+    } catch (err) {
+      finishSteps(false);
+      await new Promise(r => setTimeout(r, 400));
+      setState('error');
+      document.getElementById('errorMsg').textContent = 'Could not connect to the AI agent. Please check your network and try again.';
+    }
+
+    btn.disabled = false;
+    document.getElementById('btnSpinner').style.display = 'none';
+    document.getElementById('btnLabel').textContent = 'Source Candidates';
+  }
+</script>
+</body>
+</html>
